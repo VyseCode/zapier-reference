@@ -1,5 +1,15 @@
 import mongoose, { Schema } from "mongoose";
 
+const ConnectorFieldSchema = new Schema(
+  {
+    key: { type: String, required: true },
+    label: { type: String, required: true },
+    placeholder: { type: String, required: true },
+    defaultValue: { type: String, required: true },
+  },
+  { _id: false },
+);
+
 const ConnectorSchema = new Schema(
   {
     key: { type: String, required: true, unique: true, index: true },
@@ -10,15 +20,7 @@ const ConnectorSchema = new Schema(
     icon: { type: String, required: true },
     color: { type: String, required: true },
     connected: { type: Boolean, default: false },
-    fields: [
-      {
-        key: { type: String, required: true },
-        label: { type: String, required: true },
-        placeholder: { type: String, required: true },
-        defaultValue: { type: String, required: true },
-        _id: false,
-      },
-    ],
+    fields: { type: [ConnectorFieldSchema], default: [] },
     fixture: { type: Schema.Types.Mixed, required: true },
   },
   { timestamps: true },
@@ -61,8 +63,8 @@ const StepRunSchema = new Schema(
     output: { type: Schema.Types.Mixed, default: {} },
     detail: { type: String, default: "" },
     durationMs: { type: Number, default: 0 },
-    _id: false,
   },
+  { _id: false },
 );
 
 const RunSchema = new Schema(
