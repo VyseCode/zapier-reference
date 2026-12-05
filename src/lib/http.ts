@@ -7,7 +7,7 @@ export function apiError(error: unknown) {
   if (error instanceof SyntaxError) {
     return Response.json({ error: "Request body must be valid JSON." }, { status: 400 });
   }
-  if (error instanceof Error && /connector|trigger|step IDs/i.test(error.message)) {
+  if (error instanceof Error && /connector|trigger|step IDs|branch actions/i.test(error.message)) {
     return Response.json({ error: error.message }, { status: 400 });
   }
   console.error("API request failed:", error);

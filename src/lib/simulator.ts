@@ -78,6 +78,7 @@ export function simulateWorkflow(workflow: WorkflowRecord, startedAt = new Date(
   const results: StepRun[] = [];
   let context: Bag = {};
   let filtered = false;
+  let activePath: string | null = null;
 
   for (const step of enabledSteps) {
     if (filtered) {
@@ -93,11 +94,28 @@ export function simulateWorkflow(workflow: WorkflowRecord, startedAt = new Date(
       });
       continue;
     }
+    if (step.kind === "action") {
+      const requiredPath = typeof step.config.branch === "string" ? step.config.branch : "";
+      if (requiredPath && requiredPath !== activePath) {
+        results.push({
+          stepId: step.id,
+          stepLabel: step.label,
+          kind: step.kind,
+          status: "skipped",
+          input: { ...context },
+          output: {},
+          detail: `Skipped because this action is assigned to ${requiredPath}; the current run is on ${activePath ?? "no path"}.`,
+          durationMs: 0,
+        });
+        continue;
+      }
+    }
     const result = runStep(step, context, connectors);
     results.push(result);
     if (step.kind === "trigger" && result.status === "success") context = { ...result.output };
     else if (step.kind === "action" && result.status === "success") context = { ...context, ...result.output };
     else if (step.kind === "filter" && result.status === "filtered") filtered = true;
+    else if (step.kind === "path" && result.status === "success") activePath = String(result.output.branch ?? "");
   }
 
   const failed = results.some((step) => step.status === "failed");

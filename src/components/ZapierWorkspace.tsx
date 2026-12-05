@@ -119,7 +119,7 @@ function WorkflowTable({
   return (
     <div className="table-wrap">
       <table className="workflow-table">
-        <thead><tr><th>Zap</th><th>Status</th><th>Apps</th><th>Tasks this month</th><th>Last modified</th><th aria-label="Actions" /></tr></thead>
+        <thead><tr><th>Zap</th><th>Status</th><th>Apps</th><th>Total runs</th><th>Last modified</th><th aria-label="Actions" /></tr></thead>
         <tbody>
           {workflows.map((workflow) => (
             <tr key={workflow.id}>
@@ -155,6 +155,7 @@ function StepCard({
   index,
   connectors,
   workflowId,
+  pathAvailable,
   onChange,
   onConnectorChange,
   onRemove,
@@ -167,6 +168,7 @@ function StepCard({
   index: number;
   connectors: ConnectorDefinition[];
   workflowId: string;
+  pathAvailable: boolean;
   onChange: (patch: Partial<WorkflowStep>) => void;
   onConnectorChange: (key: string) => void;
   onRemove: () => void;
@@ -201,6 +203,7 @@ function StepCard({
             const value = step.config[field.key];
             return <div className="builder-field" key={field.key}><label>{field.label}</label><input className="field-input" value={typeof value === "string" ? value : field.defaultValue} placeholder={field.placeholder} onChange={(event) => onChange({ config: { ...step.config, [field.key]: event.target.value } })} />{field.defaultValue.includes("{{") && <span className="token-note">Use fixture values like {"{{first_name}}"} or {"{{company}}"}</span>}</div>;
           })}</div>}
+          {step.kind === "action" && pathAvailable && <div className="builder-field"><label>Run on path</label><select className="field-select" value={String(step.config.branch ?? "")} onChange={(event) => onChange({ config: { ...step.config, branch: event.target.value } })}><option value="">Any path</option><option value="Path A">Path A</option><option value="Path B">Path B</option></select></div>}
         </>}
         {(step.kind === "filter" || step.kind === "path") && <div className="builder-fields-inline">
           <div className="builder-field"><label>Field to check</label><select className="field-select" value={String(step.config.field ?? "company")} onChange={(event) => onChange({ config: { ...step.config, field: event.target.value } })}>{["company", "email", "first_name", "response", "lifecycle", "day"].map((field) => <option value={field} key={field}>{field.replace("_", " ")}</option>)}</select></div>
@@ -287,7 +290,7 @@ function WorkflowEditor({
             <div className="builder-field"><label htmlFor="zap-description">What does this Zap do?</label><input id="zap-description" className="field-input" value={workflow.description} maxLength={240} placeholder="Add a short description" onChange={(event) => onUpdate({ description: event.target.value })} /></div>
             <div className="timeline">
               {workflow.steps.map((step, index) => <div className="timeline-item" key={step.id}>
-                <StepCard step={step} index={index} connectors={connectors} workflowId={workflow.id} onChange={(patch) => updateStep(step.id, patch)} onConnectorChange={(key) => changeConnector(step, key)} onRemove={() => onUpdate({ steps: workflow.steps.filter((candidate) => candidate.id !== step.id) })} onMove={(direction) => reorder(step.id, direction)} onTest={() => onTest(step.id)} testBusy={testBusyId === step.id} testResult={testResults[step.id]} />
+                <StepCard step={step} index={index} connectors={connectors} workflowId={workflow.id} pathAvailable={workflow.steps.slice(0, index).some((candidate) => candidate.kind === "path")} onChange={(patch) => updateStep(step.id, patch)} onConnectorChange={(key) => changeConnector(step, key)} onRemove={() => onUpdate({ steps: workflow.steps.filter((candidate) => candidate.id !== step.id) })} onMove={(direction) => reorder(step.id, direction)} onTest={() => onTest(step.id)} testBusy={testBusyId === step.id} testResult={testResults[step.id]} />
                 {index < workflow.steps.length - 1 && <span className="step-link" />}
                 {index === workflow.steps.length - 1 && <AddStepControl onAdd={addStep} />}
               </div>)}
@@ -297,7 +300,7 @@ function WorkflowEditor({
           <aside className="builder-sidepanel">
             <h3 className="sidepanel-title">Zap details</h3>
             <div className="sidepanel-card"><h4><Workflow size={14} /> Workflow status</h4><p>{workflow.status === "active" ? "This Zap is on and ready to run." : "This Zap is paused. You can still test it locally."}</p><div style={{ marginTop: 10 }}><StatusBadge status={workflow.status} /></div></div>
-            <div className="sidepanel-card"><h4><Activity size={14} /> Recent activity</h4><p>{workflow.runCount.toLocaleString()} sample tasks have run. Last updated {workflow.updatedAt ? new Date(workflow.updatedAt).toLocaleDateString() : "just now"}.</p></div>
+            <div className="sidepanel-card"><h4><Activity size={14} /> Recent activity</h4><p>{workflow.runCount.toLocaleString()} sample runs have completed. Last updated {workflow.updatedAt ? new Date(workflow.updatedAt).toLocaleDateString() : "just now"}.</p></div>
             <div className="sidepanel-card sidepanel-warn"><h4><ShieldCheck size={14} /> Safe demo mode</h4><p>Connectors use fixed fixtures. No emails, messages, credentials, webhooks, or outbound requests are sent.</p></div>
             <div className="sidepanel-card"><h4><Sparkles size={14} /> Tip</h4><p>Use a Filter to stop a run when sample data does not meet a condition, or Paths to log a local branch decision.</p></div>
           </aside>
@@ -376,7 +379,10 @@ export default function ZapierWorkspace() {
   });
   const visibleWorkflows = view === "overview" ? filteredWorkflows.slice(0, 5) : filteredWorkflows;
   const referenceTime = runs.reduce((latest, run) => Math.max(latest, Date.parse(run.startedAt)), Date.parse("2026-12-05T23:59:59.999Z"));
-  const rangeStart = referenceTime - Number(usageRange) * 24 * 60 * 60 * 1000;
+  const referenceDate = new Date(referenceTime);
+  const rangeStart = usageRange === "31"
+    ? Date.UTC(referenceDate.getUTCFullYear(), referenceDate.getUTCMonth(), 1)
+    : referenceTime - Number(usageRange) * 24 * 60 * 60 * 1000;
   const rangeRuns = runs.filter((run) => new Date(run.startedAt).getTime() >= rangeStart);
   const taskUsage = rangeRuns.reduce((sum, run) => sum + run.tasksUsed, 0);
   const successCount = runs.filter((run) => run.status === "success").length;

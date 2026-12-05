@@ -57,10 +57,14 @@ function checkAllowed(workflow: Pick<WorkflowRecord, "triggerConnector" | "steps
   }
   const ids = workflow.steps.map((step) => step.id);
   if (new Set(ids).size !== ids.length) throw new Error("Workflow step IDs must be unique.");
-  for (const step of workflow.steps) {
+  for (const [index, step] of workflow.steps.entries()) {
     if (step.kind === "action") {
       const connector = step.connectorKey ? CONNECTOR_BY_KEY.get(step.connectorKey) : undefined;
       if (!connector || connector.category !== "action") throw new Error("Choose an action from the local connector catalog.");
+      const branch = typeof step.config.branch === "string" ? step.config.branch : "";
+      if (branch && !workflow.steps.slice(0, index).some((candidate) => candidate.kind === "path")) {
+        throw new Error("Branch actions need a preceding Paths step.");
+      }
     }
     if ((step.kind === "filter" || step.kind === "path") && step.connectorKey) {
       throw new Error("Filters and paths do not call connector apps.");

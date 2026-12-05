@@ -3,12 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "next dev -p 4031",
+    "dev": "next dev -H 127.0.0.1 -p 4031",
     "build": "next build",
     "start": "next start -H 127.0.0.1 -p 4031",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test tests/*.test.ts",
+    "browser-smoke": "tsx scripts/browser-smoke.ts",
     "seed": "tsx scripts/seed.ts"
   },
   "dependencies": {
@@ -17,15 +18,17 @@
     "next": "16.4.6",
     "react": "19.3.0",
     "react-dom": "19.3.0",
-    "zod": "4.6.0"
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "4.3.3",
     "@types/node": "22.19.1",
     "@types/react": "19.2.7",
     "@types/react-dom": "19.2.3",
+    "dotenv": "^18.0.10",
     "eslint": "9.39.1",
     "eslint-config-next": "16.4.6",
+    "playwright-core": "^1.65.2",
     "tailwindcss": "4.3.3",
     "tsx": "4.21.0",
     "typescript": "5.9.3"

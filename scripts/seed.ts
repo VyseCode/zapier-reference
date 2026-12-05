@@ -1,8 +1,11 @@
+import { config } from "dotenv";
 import { connectDb } from "../src/lib/db";
 import { ConnectorModel, RunModel, WorkflowModel } from "../src/lib/models";
 import { CONNECTORS, SEEDED_WORKFLOWS } from "../src/lib/seed-data";
 import { simulateWorkflow } from "../src/lib/simulator";
 import type { WorkflowRecord } from "../src/lib/types";
+
+config({ path: ".env.local" });
 
 async function seed() {
   await connectDb();

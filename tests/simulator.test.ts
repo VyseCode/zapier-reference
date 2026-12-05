@@ -40,6 +40,29 @@ test("path steps report the matching local branch before continuing", () => {
   assert.equal(run.steps[2]?.status, "success");
 });
 
+test("branch-specific actions run only on their matching Paths result", () => {
+  const workflow = structuredClone(fixtures[1]);
+  workflow.steps.push({
+    id: "path-b-action",
+    kind: "action",
+    connectorKey: "notion.create_page",
+    label: "Create a Path B note",
+    config: { database: "Launch requests", title: "{{company}}", branch: "Path B" },
+    enabled: true,
+  });
+
+  const pathAResult = simulateWorkflow(workflow, new Date("2026-12-05T12:00:00.000Z"));
+  assert.equal(pathAResult.steps[3]?.status, "skipped");
+  assert.equal(pathAResult.tasksUsed, 1);
+
+  const branchAction = workflow.steps[3];
+  assert.ok(branchAction);
+  branchAction.config.branch = "Path A";
+  const matchingResult = simulateWorkflow(workflow, new Date("2026-12-05T12:00:00.000Z"));
+  assert.equal(matchingResult.steps[3]?.status, "success");
+  assert.equal(matchingResult.tasksUsed, 2);
+});
+
 test("unsupported action keys fail closed without outbound work", () => {
   const workflow = structuredClone(fixtures[0]);
   const action = workflow.steps.find((step) => step.kind === "action");
