@@ -9,6 +9,7 @@ const ConnectorSchema = new Schema(
     description: { type: String, required: true },
     icon: { type: String, required: true },
     color: { type: String, required: true },
+    connected: { type: Boolean, default: false },
     fields: [
       {
         key: { type: String, required: true },

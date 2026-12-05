@@ -46,6 +46,7 @@ export interface ConnectorDefinition {
   description: string;
   icon: string;
   color: string;
+  connected: boolean;
   fields: ConnectorField[];
   fixture: Record<string, string>;
 }

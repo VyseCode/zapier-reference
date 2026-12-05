@@ -109,6 +109,14 @@ export async function getConnectors(): Promise<ConnectorDefinition[]> {
   });
 }
 
+export async function setConnectorConnection(key: string, connected: boolean) {
+  await connectDb();
+  const definition = CONNECTOR_BY_KEY.get(key);
+  if (!definition) throw new Error("Choose an app from the local connector catalog.");
+  await ConnectorModel.updateMany({ app: definition.app }, { $set: { connected } });
+  return getConnectors();
+}
+
 export async function createWorkflow(input: unknown) {
   await connectDb();
   const payload = safeWorkflowPayload(input);

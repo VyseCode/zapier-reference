@@ -9,6 +9,7 @@ export const CONNECTORS: ConnectorDefinition[] = [
     description: "Triggers when a new form response is available.",
     icon: "T",
     color: "#292a3a",
+    connected: true,
     fields: [{ key: "form", label: "Form", placeholder: "Choose a form", defaultValue: "Product launch interest" }],
     fixture: {
       first_name: "Ada",
@@ -25,6 +26,7 @@ export const CONNECTORS: ConnectorDefinition[] = [
     description: "Starts on a weekly schedule using a local fixture.",
     icon: "◷",
     color: "#4b3b93",
+    connected: true,
     fields: [{ key: "day", label: "Day of week", placeholder: "Monday", defaultValue: "Monday" }],
     fixture: { week: "2026-W50", day: "Monday", run_id: "schedule-50" },
   },
@@ -36,6 +38,7 @@ export const CONNECTORS: ConnectorDefinition[] = [
     description: "Triggers from a fictional CRM contact fixture.",
     icon: "H",
     color: "#ff7a59",
+    connected: true,
     fields: [{ key: "list", label: "Contact list", placeholder: "Choose a list", defaultValue: "New product leads" }],
     fixture: { first_name: "Ada", email: "ada@example.test", company: "Northstar Labs", lifecycle: "lead" },
   },
@@ -47,6 +50,7 @@ export const CONNECTORS: ConnectorDefinition[] = [
     description: "Triggers when a row appears in a sample sheet.",
     icon: "▦",
     color: "#0f9d58",
+    connected: true,
     fields: [{ key: "spreadsheet", label: "Spreadsheet", placeholder: "Choose a spreadsheet", defaultValue: "Launch leads" }],
     fixture: { first_name: "Ada", email: "ada@example.test", company: "Northstar Labs", row_id: "ROW-2841" },
   },
@@ -58,6 +62,7 @@ export const CONNECTORS: ConnectorDefinition[] = [
     description: "Adds a row to a local spreadsheet fixture.",
     icon: "▦",
     color: "#0f9d58",
+    connected: true,
     fields: [
       { key: "spreadsheet", label: "Spreadsheet", placeholder: "Choose a spreadsheet", defaultValue: "Launch follow-ups" },
       { key: "first_name", label: "First name", placeholder: "{{first_name}}", defaultValue: "{{first_name}}" },
@@ -74,6 +79,7 @@ export const CONNECTORS: ConnectorDefinition[] = [
     description: "Simulates a channel message without contacting Slack.",
     icon: "✣",
     color: "#611f69",
+    connected: true,
     fields: [
       { key: "channel", label: "Channel", placeholder: "#launch-leads", defaultValue: "#launch-leads" },
       { key: "message", label: "Message", placeholder: "New lead: {{first_name}} at {{company}}", defaultValue: "New lead: {{first_name}} at {{company}}" },
@@ -88,6 +94,7 @@ export const CONNECTORS: ConnectorDefinition[] = [
     description: "Simulates email composition; no message is sent.",
     icon: "M",
     color: "#ea4335",
+    connected: true,
     fields: [
       { key: "to", label: "To", placeholder: "{{email}}", defaultValue: "{{email}}" },
       { key: "subject", label: "Subject", placeholder: "Thanks for your interest", defaultValue: "Thanks for your interest" },
@@ -103,6 +110,7 @@ export const CONNECTORS: ConnectorDefinition[] = [
     description: "Creates a fictional contact record in the local run log.",
     icon: "H",
     color: "#ff7a59",
+    connected: true,
     fields: [
       { key: "email", label: "Email", placeholder: "{{email}}", defaultValue: "{{email}}" },
       { key: "first_name", label: "First name", placeholder: "{{first_name}}", defaultValue: "{{first_name}}" },
@@ -118,6 +126,7 @@ export const CONNECTORS: ConnectorDefinition[] = [
     description: "Creates a sample page in a local Notion fixture.",
     icon: "N",
     color: "#171717",
+    connected: false,
     fields: [
       { key: "database", label: "Database", placeholder: "Choose a database", defaultValue: "Launch requests" },
       { key: "title", label: "Title", placeholder: "{{company}} — {{first_name}}", defaultValue: "{{company}} — {{first_name}}" },
