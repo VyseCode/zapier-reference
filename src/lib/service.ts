@@ -105,7 +105,12 @@ export async function getConnectors(): Promise<ConnectorDefinition[]> {
   return CONNECTORS.map((connector) => {
     const stored = byKey.get(connector.key);
     if (!stored) return connector;
-    return { ...connector, ...stored, key: connector.key } as ConnectorDefinition;
+    return {
+      ...connector,
+      ...stored,
+      key: connector.key,
+      connected: typeof stored.connected === "boolean" ? stored.connected : connector.connected,
+    } as ConnectorDefinition;
   });
 }
 
@@ -113,6 +118,7 @@ export async function setConnectorConnection(key: string, connected: boolean) {
   await connectDb();
   const definition = CONNECTOR_BY_KEY.get(key);
   if (!definition) throw new Error("Choose an app from the local connector catalog.");
+  await getConnectors();
   await ConnectorModel.updateMany({ app: definition.app }, { $set: { connected } });
   return getConnectors();
 }
@@ -166,6 +172,12 @@ export async function listRuns(filters: { workflowId?: string; status?: string }
   if (filters.status && filters.status !== "all") query.status = filters.status;
   const rows = await RunModel.find(query).sort({ startedAt: -1 }).limit(100).lean();
   return rows.map(mapRun);
+}
+
+export async function getRun(id: string) {
+  await connectDb();
+  const row = await RunModel.findOne({ id }).lean();
+  return row ? mapRun(row) : null;
 }
 
 export async function recordWorkflowRun(id: string) {

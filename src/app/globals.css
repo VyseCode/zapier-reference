@@ -112,7 +112,7 @@ h1, h2, h3, p { margin-top: 0; }
 .app-pair .app-icon + .app-icon { margin-left: -6px; border: 2px solid white; }
 .status-pill { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; padding: 4px 8px; font-size: 10px; font-weight: 600; }
 .status-pill.active, .status-pill.success { background: #e9f7ef; color: #14804a; }
-.status-pill.paused { background: #f2f2f2; color: #656b70; }
+.status-pill.paused, .status-pill.skipped { background: #f2f2f2; color: #656b70; }
 .status-pill.failed { background: #fff0ee; color: #ba3224; }
 .status-pill.filtered { background: #fff7e6; color: #946200; }
 .status-dot { width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
